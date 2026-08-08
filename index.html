@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="张申淙的 Anterview Hub 产品案例：AI 面试 Agent 与 PM 求职社区。">
+  <title>Anterview Hub 产品案例｜张申淙</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+
+  <header class="case-cover">
+    <div class="cover-topline">
+      <span>PRODUCT CASE STUDY · 2026.08</span>
+      <span>张申淙 · PUBLIC EDITION</span>
+    </div>
+    <div class="cover-body">
+      <div class="cover-copy">
+        <p class="cover-label">AI 求职训练产品 / 从 0 到 1</p>
+        <h1>Anterview Hub</h1>
+        <p class="cover-thesis">把分散的岗位信息、个人经历与训练反馈，变成一条可验证、可持续的求职训练闭环。</p>
+      </div>
+      <dl class="cover-role">
+        <div><dt>我的角色</dt><dd>产品定义、Agent 设计、工程实现、冷启动运营</dd></div>
+        <div><dt>产品组成</dt><dd>AI 面试 Agent + PM 求职社区</dd></div>
+        <div><dt>目标用户</dt><dd>准备 AI / Agent 产品岗位的求职者</dd></div>
+      </dl>
+    </div>
+    <div class="proof-bar" aria-label="关键成果">
+      <div><strong>0 → 1</strong><span>独立完成公网可用产品</span></div>
+      <div><strong>8 阶段</strong><span>可追溯 Agent Workflow</span></div>
+      <div><strong>20+ DAU</strong><span>社群冷启动运营口径<sup>1</sup></span></div>
+      <div><strong>83 / 44</strong><span>HTTP 路由 / Prisma 数据模型</span></div>
+    </div>
+    <p class="cover-footnote"><sup>1</sup> 作者提供的运营口径，截至 2026-08-09。全部页面截图使用合成演示数据。</p>
+  </header>
+
+  <nav class="toc-shell" aria-label="案例目录">
+    <div class="toc">
+      <a href="#product">产品判断</a>
+      <a href="#agent">Agent 设计</a>
+      <a href="#quality">质量治理</a>
+      <a href="#community">社区增长</a>
+      <a href="#technology">技术落地</a>
+      <a href="#reflection">复盘取舍</a>
+      <a href="#appendix">页面附录</a>
+    </div>
+  </nav>
+
+  <main id="main">
+    <section class="snapshot" aria-labelledby="snapshot-title">
+      <div class="snapshot-title">
+        <p class="section-kicker">30-second brief</p>
+        <h2 id="snapshot-title">这不是 AI 题库，而是一套训练决策系统。</h2>
+      </div>
+      <div class="snapshot-grid">
+        <article>
+          <span class="snapshot-index">01</span>
+          <h3>用户断点</h3>
+          <p>岗位理解停留在标题；训练与个人经历脱节；真实经验在群聊中快速沉没。</p>
+        </article>
+        <article>
+          <span class="snapshot-index">02</span>
+          <h3>产品解法</h3>
+          <p>Agent 负责岗位取证与个性化训练，社区负责经验供给、同行反馈与用户增长。</p>
+        </article>
+        <article>
+          <span class="snapshot-index">03</span>
+          <h3>关键判断</h3>
+          <p>未知岗位先确认，简历先取证再评分；任何 AI 失败都显式暴露，不用 Mock 掩盖。</p>
+        </article>
+        <article>
+          <span class="snapshot-index">04</span>
+          <h3>我的贡献</h3>
+          <p>从用户研究、产品架构到模型治理、前后端实现与种子社群运营，全链路独立推进。</p>
+        </article>
+      </div>
+      <div class="loop-summary" aria-label="产品闭环">
+        <span>社群获客</span><i>→</i><span>Agent 训练</span><i>→</i><span>经验沉淀</span><i>→</i><span>同行反馈</span><i>→</i><span>继续训练</span>
+      </div>
+    </section>
+
+    <section class="chapter" id="product">
+      <header class="chapter-head">
+        <span class="chapter-number">01</span>
+        <div>
+          <p class="section-kicker">Product judgment</p>
+          <h2>产品判断</h2>
+          <p class="takeaway"><b>核心结论</b> 用户真正需要的不是更多题目，而是知道“为什么现在练这道题”。</p>
+        </div>
+      </header>
+
+      <div class="decision-stack" aria-label="产品判断链">
+        <article>
+          <p class="decision-label">问题</p>
+          <h3>通用题库缺少上下文</h3>
+          <p>不知道目标岗位在招什么、候选人真正做过什么，也不会利用上一轮暴露的弱点。</p>
+        </article>
+        <article>
+          <p class="decision-label">决策</p>
+          <h3>先建训练状态机，再做对话体验</h3>
+          <p>岗位、JD、简历证据和历史记忆共同决定训练路径；聊天框只是交互界面。</p>
+        </article>
+        <article>
+          <p class="decision-label">边界</p>
+          <h3>训练，而不是代写</h3>
+          <p>不替用户编经历，不把假设答案伪装成事实，不承诺模型判断绝对正确。</p>
+        </article>
+      </div>
+
+      <div class="product-map">
+        <div>
+          <p class="mini-label">AI 面试 Agent</p>
+          <h3>提升单次训练价值</h3>
+          <ul>
+            <li>岗位理解与外部发现</li>
+            <li>简历证据矩阵与能力诊断</li>
+            <li>动态出题、评估、总结与记忆</li>
+          </ul>
+        </div>
+        <div class="product-map-join" aria-hidden="true">×</div>
+        <div>
+          <p class="mini-label">PM 求职社区</p>
+          <h3>解决信任与长期供给</h3>
+          <ul>
+            <li>经验、面试题与岗位信息沉淀</li>
+            <li>同行讨论、收藏与私信</li>
+            <li>邀请准入、举报与人工治理</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="figure-pair">
+        <figure class="case-figure">
+          <button class="figure-button" data-full-image="./assets/screenshots/c01-community-feed.png" data-image-alt="社区首页，演示数据"><img src="./assets/screenshots/c01-community-feed.png" alt="社区首页，演示数据"></button>
+          <figcaption><b>社区首页</b><span>公开浏览降低首次使用门槛，板块结构承接不同求职场景。</span></figcaption>
+        </figure>
+        <figure class="case-figure">
+          <button class="figure-button" data-full-image="./assets/screenshots/a04-setup-initial.png" data-image-alt="AI 面试训练入口，演示数据"><img src="./assets/screenshots/a04-setup-initial.png" alt="AI 面试训练入口，演示数据"></button>
+          <figcaption><b>训练入口</b><span>岗位、公司、JD 与简历构成最小训练上下文。</span></figcaption>
+        </figure>
+      </div>
+      <p class="look-here"><b>看这里：</b>两个入口分别解决“信息从哪里来”和“训练如何个性化”，不是为了堆叠功能。</p>
+    </section>
+
+    <section class="chapter" id="agent">
+      <header class="chapter-head">
+        <span class="chapter-number">02</span>
+        <div>
+          <p class="section-kicker">Agent productization</p>
+          <h2>Agent 设计</h2>
+          <p class="takeaway"><b>核心结论</b> 把不确定性变成显式状态，把每个模型判断绑定到可追溯证据。</p>
+        </div>
+      </header>
+
+      <ol class="agent-sequence">
+        <li><span>01</span><b>理解岗位</b><small>规则、Alias 与向量匹配</small></li>
+        <li><span>02</span><b>确认事实</b><small>来源、能力模型与不确定项</small></li>
+        <li><span>03</span><b>设计训练</b><small>证据缺口、题型与顺序</small></li>
+        <li><span>04</span><b>持续调整</b><small>逐题评估、重规划与记忆</small></li>
+      </ol>
+
+      <div class="section-block">
+        <div class="block-copy">
+          <p class="mini-label">Decision 01</p>
+          <h3>陌生岗位不强行归类</h3>
+          <p>高置信度岗位直接匹配；部分匹配或未知岗位先搜索并生成临时 Role Profile。页面展示来源和不确定项，必须由用户确认后才进入简历分析。</p>
+          <ul class="tight-list">
+            <li>检索不发送简历、回答或联系方式。</li>
+            <li>未知岗位不能退化为通用题库。</li>
+          </ul>
+        </div>
+        <figure class="case-figure spotlight">
+          <button class="figure-button" data-full-image="./assets/screenshots/a05-role-confirmation.png" data-image-alt="陌生岗位确认，演示数据"><img src="./assets/screenshots/a05-role-confirmation.png" alt="陌生岗位确认，演示数据"></button>
+          <figcaption><b>岗位确认</b><span>“具身智能解决方案产品经理”的来源、能力权重和不确定项。</span></figcaption>
+        </figure>
+      </div>
+
+      <div class="section-block section-block--reverse">
+        <div class="block-copy">
+          <p class="mini-label">Decision 02</p>
+          <h3>简历先取证，再评分</h3>
+          <p>每条 JD 要求绑定简历原文、权重、证据等级、置信度、缺口和追问。无证据项标记 `none`，最终匹配分由确定性 mapper 重算。</p>
+          <p class="proof-note"><b>产品价值：</b>用户能质疑具体证据，而不是面对一个无法解释的“匹配度 72 分”。</p>
+        </div>
+        <figure class="case-figure spotlight">
+          <button class="figure-button" data-full-image="./assets/screenshots/a06-analysis-evidence.png" data-image-alt="JD 与简历证据矩阵，演示数据"><img src="./assets/screenshots/a06-analysis-evidence.png" alt="JD 与简历证据矩阵，演示数据"></button>
+          <figcaption><b>证据矩阵</b><span>要求、简历原文、证据强度、缺口与面试追问在同一视图。</span></figcaption>
+        </figure>
+      </div>
+
+      <div class="figure-pair figure-pair--training">
+        <figure class="case-figure">
+          <button class="figure-button" data-full-image="./assets/screenshots/a08-interview-question.png" data-image-alt="动态面试问题，演示数据"><img src="./assets/screenshots/a08-interview-question.png" alt="动态面试问题，演示数据"></button>
+          <figcaption><b>动态出题</b><span>问题同时解释 why-now、验证目标和回答结构。</span></figcaption>
+        </figure>
+        <figure class="case-figure">
+          <button class="figure-button" data-full-image="./assets/screenshots/a09-interview-evaluation.png" data-image-alt="逐题评估，演示数据"><img src="./assets/screenshots/a09-interview-evaluation.png" alt="逐题评估，演示数据"></button>
+          <figcaption><b>逐题评估</b><span>亮点、缺口、候选人信号和 Memory patch 共同驱动下一题。</span></figcaption>
+        </figure>
+      </div>
+
+      <div class="summary-result">
+        <div>
+          <p class="mini-label">Decision 03</p>
+          <h3>报告是下一轮训练的输入</h3>
+          <p>Profile / Event / Evidence 三层记忆记录稳定画像、训练事件与判断证据。报告聚合五维能力，并给出下一轮优先级，而不是只生成一次性总结。</p>
+        </div>
+        <figure class="case-figure">
+          <button class="figure-button" data-full-image="./assets/screenshots/a12-training-summary.png" data-image-alt="训练总结，演示数据"><img src="./assets/screenshots/a12-training-summary.png" alt="训练总结，演示数据"></button>
+          <figcaption><b>训练报告</b><span>能力、逐题反馈、重规划、记忆与 Agent 决策轨迹。</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="chapter" id="quality">
+      <header class="chapter-head">
+        <span class="chapter-number">03</span>
+        <div>
+          <p class="section-kicker">Model & quality governance</p>
+          <h2>质量治理</h2>
+          <p class="takeaway"><b>核心结论</b> 准确性不是一次 Prompt 的属性，而是输入、输出、决策和发布四层门禁。</p>
+        </div>
+      </header>
+
+      <figure class="diagram-figure">
+        <img src="./assets/diagrams/agent-workflow.png" alt="八阶段 Agent 工作流">
+        <figcaption><b>八阶段产品状态机</b><span>阶段不等于模型调用：规则、工具、确定性计算与用户确认同样是 Agent 的组成部分。</span></figcaption>
+      </figure>
+
+      <div class="governance-grid">
+        <article><span>01</span><h3>输入可信</h3><p>JD 绑定简历原文；网页视为不可信数据；搜索不携带候选人隐私。</p></article>
+        <article><span>02</span><h3>输出可验</h3><p>Schema + Validator；问题绑定 competency；数字和 ownership 做 grounding。</p></article>
+        <article><span>03</span><h3>失败透明</h3><p>网络错误定向重试；格式可修复一次；之后显示 stage、原因和 requestId。</p></article>
+        <article><span>04</span><h3>发布可控</h3><p>知识与岗位候选先评测、Canary，再由管理员激活或回滚。</p></article>
+      </div>
+
+      <div class="quality-layout">
+        <div>
+          <p class="mini-label">Model routing</p>
+          <h3>按阶段管理成本，而不是让前端选模型</h3>
+          <table class="compact-table">
+            <thead><tr><th>阶段</th><th>当前模型</th><th>Token 上限</th></tr></thead>
+            <tbody>
+              <tr><td>analyze_job</td><td>Qwen Flash</td><td>3,500</td></tr>
+              <tr><td>plan_session</td><td>Qwen Flash</td><td>2,500</td></tr>
+              <tr><td>interview_ask</td><td>Qwen Flash</td><td>1,600</td></tr>
+              <tr><td>interview_evaluate</td><td>Qwen Flash</td><td>3,000</td></tr>
+              <tr><td>session_summary</td><td>Qwen Flash</td><td>4,000</td></tr>
+            </tbody>
+          </table>
+          <p class="fineprint">当前统一使用 `qwen3.7-flash-2026-07-15`；保留 stage 级路由和 Judge 边界，便于后续按质量、延迟与成本切换。</p>
+        </div>
+        <div>
+          <p class="mini-label">Runtime policy</p>
+          <h3>成本与稳定性约束</h3>
+          <dl class="fact-list">
+            <div><dt>并发</dt><dd>上游总并发 4</dd></div>
+            <div><dt>重试</dt><dd>仅网络、429、5xx；500 / 1500ms</dd></div>
+            <div><dt>遥测</dt><dd>记录阶段、Token、延迟、状态与请求号</dd></div>
+            <div><dt>隐私</dt><dd>不保存 Prompt 与模型回复正文</dd></div>
+          </dl>
+        </div>
+      </div>
+
+      <div class="growth-callout">
+        <div>
+          <p class="mini-label">Controlled growth</p>
+          <h3>Agent 可以成长，但不能自己改写生产规则</h3>
+          <p>未知岗位形成观察样本；满足多 JD、多组织、可信来源和向量聚类门禁后进入候选。黄金评测通过后进入 Canary，最终激活与回滚仍由管理员执行。</p>
+        </div>
+        <figure class="case-figure">
+          <button class="figure-button" data-full-image="./assets/screenshots/a16-growth-console.png" data-image-alt="Agent 成长控制台，演示数据"><img src="./assets/screenshots/a16-growth-console.png" alt="Agent 成长控制台，演示数据"></button>
+          <figcaption><b>成长控制台</b><span>知识版本、岗位候选、评测、Canary 与成本统一可见。</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="chapter" id="community">
+      <header class="chapter-head">
+        <span class="chapter-number">04</span>
+        <div>
+          <p class="section-kicker">Community & growth</p>
+          <h2>社区增长</h2>
+          <p class="takeaway"><b>核心结论</b> 用公开内容建立信任，用受控身份保障互动质量，用真实讨论反哺训练。</p>
+        </div>
+      </header>
+
+      <div class="community-model">
+        <div><span>READ</span><h3>所有人可浏览</h3><p>让经验内容承担产品认知与自然获客。</p></div>
+        <div><span>JOIN</span><h3>邀请或背景申请</h3><p>审核身份后开放发布、评论、收藏和私信。</p></div>
+        <div><span>CREATE</span><h3>实名昵称或匿名</h3><p>前台保护表达，数据层保留可追溯关系。</p></div>
+        <div><span>GOVERN</span><h3>举报进入审核台</h3><p>保留目标快照、理由和人工处置记录。</p></div>
+      </div>
+
+      <div class="board-line" aria-label="社区板块">
+        <b>内容板块</b>
+        <span>面试交流</span><span>Offer 与薪资</span><span>转正与答辩</span><span>资源导航</span><span>机会雷达</span><span>想法与困惑</span>
+      </div>
+
+      <div class="figure-triptych">
+        <figure class="case-figure">
+          <button class="figure-button" data-full-image="./assets/screenshots/c10-compose.png" data-image-alt="社区发布页，演示数据"><img src="./assets/screenshots/c10-compose.png" alt="社区发布页，演示数据"></button>
+          <figcaption><b>发布</b><span>富文本、粘贴图片、外链、标签、匿名与附件。</span></figcaption>
+        </figure>
+        <figure class="case-figure">
+          <button class="figure-button" data-full-image="./assets/screenshots/c04-community-post.png" data-image-alt="帖子详情，演示数据"><img src="./assets/screenshots/c04-community-post.png" alt="帖子详情，演示数据"></button>
+          <figcaption><b>讨论</b><span>内容、作者关系、互动与两级评论保持同一上下文。</span></figcaption>
+        </figure>
+        <figure class="case-figure">
+          <button class="figure-button" data-full-image="./assets/screenshots/c18-admin-reports.png" data-image-alt="举报审核台，演示数据"><img src="./assets/screenshots/c18-admin-reports.png" alt="举报审核台，演示数据"></button>
+          <figcaption><b>治理</b><span>管理员基于目标快照和举报理由决定驳回或处置。</span></figcaption>
+        </figure>
+      </div>
+
+      <div class="operator-note">
+        <p class="mini-label">Cold start</p>
+        <h3>先用已有社群解决双边冷启动</h3>
+        <p>我把自运营的暑期实习产品经理社群作为首批用户与内容供给侧：社群导入用户，Agent 提供高价值训练，训练经验回到论坛，讨论再暴露新问题。当前 DAU 20+ 来自作者运营口径，不包装为规模化增长结论。</p>
+      </div>
+    </section>
+
+    <section class="chapter" id="technology">
+      <header class="chapter-head">
+        <span class="chapter-number">05</span>
+        <div>
+          <p class="section-kicker">Architecture & delivery</p>
+          <h2>技术落地</h2>
+          <p class="takeaway"><b>核心结论</b> 技术选型围绕三个产品要求：密钥不进浏览器、状态可追溯、发布可回滚。</p>
+        </div>
+      </header>
+
+      <figure class="diagram-figure diagram-figure--wide">
+        <img src="./assets/diagrams/system-architecture.png" alt="Anterview Hub 系统架构">
+        <figcaption><b>同源 Web 架构</b><span>社区交易面与 Agent 决策面共用认证、数据、日志和发布体系。</span></figcaption>
+      </figure>
+
+      <div class="stack-grid">
+        <article><p class="mini-label">Frontend</p><h3>React / Vite</h3><p>React Router、Tailwind CSS、Tiptap、pdf.js；同源 `/api` 避免生产构建写死 localhost。</p></article>
+        <article><p class="mini-label">Backend</p><h3>Fastify / Prisma</h3><p>Zod 契约、Sharp、file-type；认证、限流、上传、Agent 和社区接口由服务端统一治理。</p></article>
+        <article><p class="mini-label">Data & AI</p><h3>PostgreSQL / pgvector</h3><p>Supabase PostgreSQL、对象存储与向量检索；模型调用经后端 Stage Gateway。</p></article>
+        <article><p class="mini-label">Delivery</p><h3>Nginx / PM2</h3><p>Ubuntu 22.04、HTTPS、静态资源原子发布、API 反向代理和进程守护。</p></article>
+      </div>
+
+      <div class="delivery-proof">
+        <div><strong>396</strong><span>前端测试</span></div>
+        <div><strong>284</strong><span>后端测试</span></div>
+        <div><strong>40</strong><span>Prisma 测试文件</span></div>
+        <div><strong>4</strong><span>上游并发上限</span></div>
+      </div>
+
+      <div class="proof-columns">
+        <div>
+          <h3>可验证交付</h3>
+          <ul class="tight-list">
+            <li>前后端测试、类型检查与构建通过。</li>
+            <li>登录、陌生岗位、训练、社区、治理完成合成数据浏览器回归。</li>
+            <li>桌面 1600px 与移动 390px 无横向溢出。</li>
+          </ul>
+        </div>
+        <div>
+          <h3>可解释边界</h3>
+          <ul class="tight-list">
+            <li>Memory 当前为 local-first / server best-effort。</li>
+            <li>生产附件 Scanner 仍依赖真实环境配置验证。</li>
+            <li>动态追问开关未开启，不宣称已完整上线。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter" id="reflection">
+      <header class="chapter-head">
+        <span class="chapter-number">06</span>
+        <div>
+          <p class="section-kicker">Reflection & roadmap</p>
+          <h2>复盘与取舍</h2>
+          <p class="takeaway"><b>核心结论</b> 先证明关键链路可用，再用评测、留存和真实训练结果决定下一阶段投入。</p>
+        </div>
+      </header>
+
+      <div class="status-board">
+        <div class="status-column status-column--done">
+          <p>已实现</p>
+          <ul>
+            <li>岗位发现与用户确认</li>
+            <li>简历证据矩阵</li>
+            <li>训练、评估、总结与历史</li>
+            <li>社区发布、互动、邀请与审核</li>
+          </ul>
+        </div>
+        <div class="status-column status-column--conditional">
+          <p>依赖配置</p>
+          <ul>
+            <li>真实模型和联网搜索额度</li>
+            <li>Supabase Storage 与附件扫描</li>
+            <li>Worker 定时任务和管理员邮箱</li>
+          </ul>
+        </div>
+        <div class="status-column status-column--next">
+          <p>下一阶段</p>
+          <ul>
+            <li>训练完成率与次周复练率</li>
+            <li>证据落地率与经历编造率</li>
+            <li>首个有效反馈耗时</li>
+            <li>社区贡献者留存与高质量回复率</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="role-proof">
+        <div>
+          <p class="mini-label">Why this case matters</p>
+          <h3>它证明了我能把 AI 能力变成可运营的产品系统</h3>
+        </div>
+        <ol>
+          <li><b>定义场景：</b>从真实社群断点抽象出高价值、可标准化的 AI 任务。</li>
+          <li><b>设计边界：</b>把幻觉、格式、隐私、失败和自成长分别放到对应治理层。</li>
+          <li><b>平衡取舍：</b>在效果、成本、延迟、稳定性与可解释性之间做阶段化决策。</li>
+          <li><b>完成闭环：</b>独立推进产品、工程、部署与种子用户冷启动，不停留在概念原型。</li>
+        </ol>
+      </div>
+
+      <p class="closing-statement">我最想展示的不是“调用过大模型”，而是：面对一个不确定、会失败、会产生幻觉的能力，如何把它约束成用户敢用、团队能测、系统可迭代的产品。</p>
+    </section>
+
+    <section class="appendix" id="appendix">
+      <header class="appendix-head">
+        <div>
+          <p class="section-kicker">Appendix</p>
+          <h2>完整页面快照</h2>
+        </div>
+        <p>40 张页面均使用本地合成数据。点击图片查看清晰原图；路由与权限说明见 <a href="./screenshot-manifest.md">screenshot-manifest.md</a>。</p>
+      </header>
+
+      <h3 class="gallery-heading">社区与账户</h3>
+      <div class="gallery">
+        <figure class="case-figure"><button class="figure-button" data-full-image="./assets/screenshots/c01-community-feed.png" data-image-alt="社区首页"><img src="./assets/screenshots/c01-community-feed.png" alt="社区首页"></button><figcaption><b>C01</b><span>社区首页</span></figcaption></figure>
+        <figure class="case-figure"><button class="figure-button" data-full-image="./assets/screenshots/c03-community-board.png" data-image-alt="社区板块"><img src="./assets/screenshots/c03-community-board.png" alt="社区板块"></button><figcaption><b>C03</b><span>面试交流板块</span></figcaption></figure>
+        <figure class="case-figure"><button class="figure-button" data-full-image="./assets/screenshots/c04-community-post.png" data-image-alt="帖子详情"><img src="./assets/screenshots/c04-community-post.png" alt="帖子详情"></button><figcaption><b>C04</b><span>帖子与评论</span></figcaption></figure>
+        <figure class="case-figure"><button class="figure-button" data-full-image="./assets/screenshots/c06-community-profile.png" data-image-alt="成员主页"><img src="./assets/screenshots/c06-community-profile.png" alt="成员主页"></button><figcaption><b>C06</b><span>成员主页</span></figcaption></figure>
+        <figure class="case-figure"><button class="figure-button" data-full-image="./assets/screenshots/c07-community-rules.png" data-image-alt="社区规则"><img src="./assets/screenshots/c07-community-rules.png" alt="社区规则"></button><figcaption><b>C07</b><span>社区规则</span></figcaption></figure>
+        <figure class="case-figure"><button class="figure-button" data-full-image="./assets/screenshots/c08-community-apply.png" data-image-alt="社区申请"><img src="./assets/screenshots/c08-community-apply.png" alt="社区申请"></button><figcaption><b>C08</b><span>邀请码与申请</span></figcaption></figure>
+        <figure class="case-figure"><button class="figure-button" data-full-image="./assets/screenshots/c09-interview-beta.png" data-image-alt="AI 面试内测"><img src="./assets/screenshots/c09-interview-beta.png" alt="AI 面试内测"></button><figcaption><b>C09</b><span>AI 面试权限边界</span></figcaption></figure>
+        <figure class="case-figure"><button class="figure-button" data-full-image="./assets/screenshots/c10-compose.png" data-image-alt="发布内容"><img src="./assets/screenshots/c10-compose.png" alt="发布内容"></button><figcaption><b>C10</b><span>富文本发布</span></figcaption></figure>
+        <figure class="case-figure"><button class="figure-button" data-full-image="./assets/screenshots/c11-saved.png" data-image-alt="社区收藏"><img src="./assets/screenshots/c11-saved.png" alt="社区收藏"></button><figcaption><b>C11</b><span>社区收藏</span></figcaption></figure>
+        <figure class="case-figure"><button class="figure-button" data-full-image="./assets/screenshots/c12-messages.png" data-image-alt="私信列表"><img src="./assets/screenshots/c12-messages.png" alt="私信列表"></button><figcaption><b>C12</b><span>私信列表</span></figcaption></figure>
+        <figure class="case-figure"><button class="figure-button" data-full-image="./assets/screenshots/c13-conversation.png" data-image-alt="私信会话"><img src="./assets/screenshots/c13-conversation.png" alt="私信会话"></button><figcaption><b>C13</b><span>私信会话</span></figcaption></figure>
+        <figure class="case-figure"><button class="figure-button" data-full-image="./assets/screenshots/c14-invitations.png" data-image-alt="邀请关系"><img src="./assets/screenshots/c14-invitations.png" alt="邀请关系"></button><figcaption><b>C14</b><span>邀请与申请</span></figcaption></figure>
+        <figure class="case-figure"><button class="figure-button" data-full-image="./assets/screenshots/c15-account.png" data-image-alt="账户中心"><img src="./assets/screenshots/c15-account.png" alt="账户中心"></button><figcaption><b>C15</b><span>账户中心</span></figcaption></figure>
+        <figure class="case-figure"><button class="figure-button" data-full-image="./assets/screenshots/c16-admin-reviews.png" data-image-alt="社区申请审核"><img src="./assets/screenshots/c16-admin-reviews.png" alt="社区申请审核"></button><figcaption><b>C16</b><span>社区申请审核</span></figcaption></figure>
+        <figure class="case-figure"><button class="figure-button" data-full-image="./assets/screenshots/c17-admin-interview-access.png" data-image-alt="AI 权限审核"><img src="./assets/screenshots/c17-admin-interview-access.png" alt="AI 权限审核"></button><figcaption><b>C17</b><span>AI 权限审核</span></figcaption></figure>
+        <figure class="case-figure"><button class="figure-button" data-full-image="./assets/screenshots/c18-admin-reports.png" data-image-alt="举报审核"><img src="./assets/screenshots/c18-admin-reports.png" alt="举报审核"></button><figcaption><b>C18</b><span>内容举报审核</span></figcaption></figure>
+        <figure class="case-figure"><button class="figure-button" data-full-image="./assets/screenshots/c19-report-dialog.png" data-image-alt="举报确认"><img src="./assets/screenshots/c19-report-dialog.png" alt="举报确认"></button><figcaption><b>C19</b><span>举报确认</span></figcaption></figure>
+        <figure class="case-figure"><button class="figure-button" data-full-image="./assets/screenshots/a01-auth-login.png" data-image-alt="登录"><img src="./assets/screenshots/a01-auth-login.png" alt="登录"></button><figcaption><b>A01</b><span>账号登录</span></figcaption></figure>
+        <figure class="case-figure"><button class="figure-button" data-full-image="./assets/screenshots/a02-auth-register.png" data-image-alt="注册"><img src="./assets/screenshots/a02-auth-register.png" alt="注册"></button><figcaption><b>A02</b><span>账号注册</span></figcaption></figure>
+      </div>
+
+      <h3 class="gallery-heading">AI 面试与成长治理</h3>
+      <div class="gallery">
+        <figure class="case-figure"><button class="figure-button" data-full-image="./assets/screenshots/a03-about-agent.png" data-image-alt="Agent 说明"><img src="./assets/screenshots/a03-about-agent.png" alt="Agent 说明"></button><figcaption><b>A03</b><span>Agent 产品说明</span></figcaption></figure>
+        <figure class="case-figure"><button class="figure-button" data-full-image="./assets/screenshots/a04-setup-initial.png" data-image-alt="训练入口"><img src="./assets/screenshots/a04-setup-initial.png" alt="训练入口"></button><figcaption><b>A04</b><span>训练入口</span></figcaption></figure>
+        <figure class="case-figure"><button class="figure-button" data-full-image="./assets/screenshots/a05-setup-filled.png" data-image-alt="已填写训练输入"><img src="./assets/screenshots/a05-setup-filled.png" alt="已填写训练输入"></button><figcaption><b>A05</b><span>岗位与简历输入</span></figcaption></figure>
+        <figure class="case-figure"><button class="figure-button" data-full-image="./assets/screenshots/a05-role-confirmation.png" data-image-alt="陌生岗位确认"><img src="./assets/screenshots/a05-role-confirmation.png" alt="陌生岗位确认"></button><figcaption><b>A06</b><span>陌生岗位确认</span></figcaption></figure>
+        <figure class="case-figure"><button class="figure-button" data-full-image="./assets/screenshots/a06-analysis-evidence.png" data-image-alt="证据矩阵"><img src="./assets/screenshots/a06-analysis-evidence.png" alt="证据矩阵"></button><figcaption><b>A07</b><span>证据矩阵</span></figcaption></figure>
+        <figure class="case-figure"><button class="figure-button" data-full-image="./assets/screenshots/a07-training-plan.png" data-image-alt="训练计划"><img src="./assets/screenshots/a07-training-plan.png" alt="训练计划"></button><figcaption><b>A08</b><span>训练计划</span></figcaption></figure>
+        <figure class="case-figure"><button class="figure-button" data-full-image="./assets/screenshots/a08-interview-question.png" data-image-alt="面试问题"><img src="./assets/screenshots/a08-interview-question.png" alt="面试问题"></button><figcaption><b>A09</b><span>Agent 提问</span></figcaption></figure>
+        <figure class="case-figure"><button class="figure-button" data-full-image="./assets/screenshots/a09-interview-evaluation.png" data-image-alt="回答评估"><img src="./assets/screenshots/a09-interview-evaluation.png" alt="回答评估"></button><figcaption><b>A10</b><span>回答评估</span></figcaption></figure>
+        <figure class="case-figure"><button class="figure-button" data-full-image="./assets/screenshots/a10-interview-second-question.png" data-image-alt="第二题"><img src="./assets/screenshots/a10-interview-second-question.png" alt="第二题"></button><figcaption><b>A11</b><span>第二题</span></figcaption></figure>
+        <figure class="case-figure"><button class="figure-button" data-full-image="./assets/screenshots/a11-second-evaluation.png" data-image-alt="中途重规划"><img src="./assets/screenshots/a11-second-evaluation.png" alt="中途重规划"></button><figcaption><b>A12</b><span>评估与重规划</span></figcaption></figure>
+        <figure class="case-figure"><button class="figure-button" data-full-image="./assets/screenshots/a12-training-summary.png" data-image-alt="训练报告"><img src="./assets/screenshots/a12-training-summary.png" alt="训练报告"></button><figcaption><b>A13</b><span>训练报告</span></figcaption></figure>
+        <figure class="case-figure"><button class="figure-button" data-full-image="./assets/screenshots/a13-history.png" data-image-alt="训练历史"><img src="./assets/screenshots/a13-history.png" alt="训练历史"></button><figcaption><b>A14</b><span>训练历史</span></figcaption></figure>
+        <figure class="case-figure"><button class="figure-button" data-full-image="./assets/screenshots/a14-favorites.png" data-image-alt="收藏题库"><img src="./assets/screenshots/a14-favorites.png" alt="收藏题库"></button><figcaption><b>A15</b><span>收藏题库</span></figcaption></figure>
+        <figure class="case-figure"><button class="figure-button" data-full-image="./assets/screenshots/a15-profile.png" data-image-alt="单轮档案"><img src="./assets/screenshots/a15-profile.png" alt="单轮档案"></button><figcaption><b>A16</b><span>单轮训练档案</span></figcaption></figure>
+        <figure class="case-figure"><button class="figure-button" data-full-image="./assets/screenshots/a16-growth-console.png" data-image-alt="成长总览"><img src="./assets/screenshots/a16-growth-console.png" alt="成长总览"></button><figcaption><b>G01</b><span>成长治理总览</span></figcaption></figure>
+        <figure class="case-figure"><button class="figure-button" data-full-image="./assets/screenshots/a17-growth-candidates.png" data-image-alt="岗位候选"><img src="./assets/screenshots/a17-growth-candidates.png" alt="岗位候选"></button><figcaption><b>G02</b><span>岗位候选</span></figcaption></figure>
+        <figure class="case-figure"><button class="figure-button" data-full-image="./assets/screenshots/a18-growth-sources.png" data-image-alt="知识来源"><img src="./assets/screenshots/a18-growth-sources.png" alt="知识来源"></button><figcaption><b>G03</b><span>知识来源</span></figcaption></figure>
+        <figure class="case-figure"><button class="figure-button" data-full-image="./assets/screenshots/a19-growth-cost.png" data-image-alt="模型遥测"><img src="./assets/screenshots/a19-growth-cost.png" alt="模型遥测"></button><figcaption><b>G04</b><span>模型成本</span></figcaption></figure>
+      </div>
+
+      <h3 class="gallery-heading">移动端</h3>
+      <div class="gallery gallery--mobile">
+        <figure class="case-figure"><button class="figure-button" data-full-image="./assets/screenshots/m01-community-feed.png" data-image-alt="移动端社区"><img src="./assets/screenshots/m01-community-feed.png" alt="移动端社区"></button><figcaption><b>M01</b><span>Feed · 390×844</span></figcaption></figure>
+        <figure class="case-figure"><button class="figure-button" data-full-image="./assets/screenshots/m02-community-post.png" data-image-alt="移动端帖子"><img src="./assets/screenshots/m02-community-post.png" alt="移动端帖子"></button><figcaption><b>M02</b><span>帖子 · 390×844</span></figcaption></figure>
+        <figure class="case-figure"><button class="figure-button" data-full-image="./assets/screenshots/m03-community-compose.png" data-image-alt="移动端发布"><img src="./assets/screenshots/m03-community-compose.png" alt="移动端发布"></button><figcaption><b>M03</b><span>发布 · 390×844</span></figcaption></figure>
+      </div>
+    </section>
+  </main>
+
+  <footer class="document-footer">
+    <p>张申淙 · Anterview Hub · 公开作品集 · 2026-08-09</p>
+    <p><a href="./capability-audit.md">能力审计</a> · <a href="./route-inventory.md">路由清单</a> · <a href="./verification-report.md">验证报告</a></p>
+  </footer>
+
+  <div class="lightbox" data-lightbox hidden role="dialog" aria-modal="true" aria-label="查看页面原图">
+    <div class="lightbox-bar"><span class="lightbox-title" data-lightbox-title></span><button class="lightbox-close" data-lightbox-close aria-label="关闭原图">×</button></div>
+    <div class="lightbox-scroll"><img alt=""></div>
+  </div>
+  <script src="./app.js"></script>
+</body>
+</html>

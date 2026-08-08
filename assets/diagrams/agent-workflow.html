@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>八阶段 Agent Workflow</title>
+<style>
+body{margin:0;padding:32px;font:13px/1.55 Arial,"PingFang SC";color:#171717;background:#fff}.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;max-width:1180px;margin:auto;background:#ddd;border:1px solid #ddd}.step{min-height:150px;padding:18px;background:#fff}.step em{display:block;color:#7b1f27;font:11px ui-monospace,monospace}.step b{display:block;margin:9px 0}.step span{color:#6d6d6d}</style>
+<div class="flow">
+  <div class="step"><em>01 resolve_role</em><b>岗位识别</b><span>规则、alias、Embedding；判断是否需要检索。</span></div>
+  <div class="step"><em>02 search / confirm</em><b>外部发现</b><span>只发送岗位信息，形成临时画像并由用户确认。</span></div>
+  <div class="step"><em>03 analyze_job</em><b>简历取证</b><span>JD 要求绑定简历原文，none 不计分。</span></div>
+  <div class="step"><em>04 diagnosis</em><b>能力诊断</b><span>确定性重算匹配分，输出缺口与追问。</span></div>
+  <div class="step"><em>05 plan_session</em><b>训练编排</b><span>结合岗位蓝图、目标和长期记忆规划题序。</span></div>
+  <div class="step"><em>06 interview_ask</em><b>动态出题</b><span>绑定 competency、why-now 与评估重点。</span></div>
+  <div class="step"><em>07 evaluate</em><b>回答评估</b><span>区分真实经历与假设方案，更新候选人信号。</span></div>
+  <div class="step"><em>08 summary</em><b>总结与记忆</b><span>五维报告、下轮重点与 Profile patch。</span></div>
+</div>
+</html>

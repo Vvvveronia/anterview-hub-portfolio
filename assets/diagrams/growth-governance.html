@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>岗位与知识成长治理</title>
+<style>
+body{margin:0;padding:32px;font:13px/1.6 Arial,"PingFang SC";color:#171717;background:#fff}.flow{display:grid;grid-template-columns:repeat(6,1fr);gap:1px;max-width:1180px;margin:auto;background:#ddd;border:1px solid #ddd}.step{min-height:145px;padding:17px;background:#fff}.step b{display:block;margin-bottom:8px}.step small{color:#666}.gate{color:#7b1f27}</style>
+<div class="flow">
+  <div class="step"><b>观察</b><small>未知或部分匹配岗位形成 observation。</small></div>
+  <div class="step"><b>聚类</b><small>3 份 JD、2 个组织、2 个可信站点。</small></div>
+  <div class="step"><b>去重</b><small>与现有原型 cosine &gt; 0.88 时合并 alias。</small></div>
+  <div class="step"><b>黄金评测</b><small>Schema、grounding、质量提升与安全边界。</small></div>
+  <div class="step"><b>10% Canary</b><small>观察样本、失败率、成本与延迟。</small></div>
+  <div class="step"><b class="gate">人工门禁</b><small>管理员激活或回滚；不允许无人监管覆盖生产。</small></div>
+</div>
+</html>
