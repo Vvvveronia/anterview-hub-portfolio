@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="张申淙的 Anterview Hub 技术详解：Agent Harness、模型路由、Context Engineering、质量治理与自成长。">
+  <title>Anterview Hub 技术详解｜张申淙</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+
+  <nav class="portfolio-tabs" aria-label="作品集页面">
+    <div class="portfolio-tabs-inner">
+      <a href="./index.html">产品案例</a>
+      <a href="./tech.html" aria-current="page">技术详解</a>
+      <span class="portfolio-tabs-spacer" aria-hidden="true"></span>
+      <a href="./anterview-hub-portfolio.pdf">PDF</a>
+      <a href="https://interviewagent.xyz/">线上产品</a>
+    </div>
+  </nav>
+
+  <header class="case-cover tech-cover">
+    <div class="cover-topline">
+      <span>TECHNICAL CASE STUDY · 2026.08</span>
+      <span>张申淙 · PUBLIC EDITION</span>
+    </div>
+    <div class="cover-body">
+      <div class="cover-copy">
+        <p class="cover-label">AGENT HARNESS / MODEL GOVERNANCE / CONTEXT ENGINEERING</p>
+        <h1>技术不是模型调用，<br>而是约束模型完成任务。</h1>
+        <p class="cover-thesis">用状态机、证据、工具、Schema、记忆和评测，把概率模型装进一条可观测、可失败、可迭代的训练链路。</p>
+      </div>
+      <dl class="cover-role">
+        <div><dt>系统目标</dt><dd>基于真实岗位与候选人经历，持续生成可验证的个性化训练</dd></div>
+        <div><dt>核心设计</dt><dd>阶段级 Harness、后端模型网关、证据约束、版本化记忆</dd></div>
+        <div><dt>技术边界</dt><dd>模型负责语义判断；代码负责权限、状态、验证与发布</dd></div>
+      </dl>
+    </div>
+    <div class="proof-bar" aria-label="关键技术参数">
+      <div><strong>8</strong><span>产品状态阶段</span></div>
+      <div><strong>5</strong><span>受控生成网关阶段</span></div>
+      <div><strong>4</strong><span>模型上游总并发</span></div>
+      <div><strong>1,024</strong><span>Embedding 向量维度</span></div>
+    </div>
+    <p class="cover-footnote">参数来自当前代码与公开配置样例；不包含密钥、真实 Prompt 全文、生产数据或用户隐私。</p>
+  </header>
+
+  <nav class="toc-shell" aria-label="技术目录">
+    <div class="toc">
+      <a href="#harness">Harness Loop</a>
+      <a href="#boundary">模型边界</a>
+      <a href="#routing">模型选择</a>
+      <a href="#context">Prompt / Context</a>
+      <a href="#reliability">质量与成本</a>
+      <a href="#growth">自成长</a>
+      <a href="#stack">技术栈</a>
+      <a href="#faq">面试追问</a>
+    </div>
+  </nav>
+
+  <main id="main">
+    <section class="snapshot tech-snapshot" aria-labelledby="tech-brief-title">
+      <div class="snapshot-title">
+        <p class="section-kicker">30-second architecture</p>
+        <h2 id="tech-brief-title">这里的 Agent，是一个持续决定“下一步该做什么”的受控运行时。</h2>
+      </div>
+      <div class="snapshot-grid">
+        <article><span class="snapshot-index">01</span><h3>不是单 Prompt</h3><p>岗位解析、搜索、确认、分析、规划、出题、评分与总结拥有不同状态和契约。</p></article>
+        <article><span class="snapshot-index">02</span><h3>不是全交给模型</h3><p>路由、权限、分数重算、Schema、证据校验和发布门禁由确定性代码控制。</p></article>
+        <article><span class="snapshot-index">03</span><h3>不是无限上下文</h3><p>只装配当前岗位、证据、近期训练信号和已激活知识，避免历史噪声持续膨胀。</p></article>
+        <article><span class="snapshot-index">04</span><h3>不是静默降级</h3><p>网络问题定向重试，结构问题修复一次；仍失败就返回阶段、原因和 requestId。</p></article>
+      </div>
+      <div class="technical-thesis">
+        <b>一句话定义</b>
+        <p>LLM 是 Harness 中的一个执行器；真正的产品能力来自状态、上下文、工具、验证、记忆和人工边界的组合。</p>
+      </div>
+    </section>
+
+    <section class="chapter" id="harness">
+      <header class="chapter-head">
+        <span class="chapter-number">01</span>
+        <div>
+          <p class="section-kicker">Agent runtime</p>
+          <h2>Harness Loop</h2>
+          <p class="takeaway"><b>核心结论</b> Agent 的价值不在“会聊天”，而在每一轮都能基于新证据重新决定动作。</p>
+        </div>
+      </header>
+
+      <div class="harness-loop" aria-label="Agent Harness 循环">
+        <article><span>01</span><h3>Observe</h3><p>岗位、JD、简历、历史 QA、当前回答与已激活知识。</p></article>
+        <i aria-hidden="true">→</i>
+        <article><span>02</span><h3>Decide</h3><p>岗位是否已知、训练策略、当前能力缺口和是否需要重规划。</p></article>
+        <i aria-hidden="true">→</i>
+        <article><span>03</span><h3>Act</h3><p>调用规则、Embedding、Web Search 或阶段指定模型。</p></article>
+        <i aria-hidden="true">↓</i>
+        <article><span>06</span><h3>Adapt</h3><p>预取下一题、调整训练焦点，并进入下一轮。</p></article>
+        <i aria-hidden="true">←</i>
+        <article><span>05</span><h3>Persist</h3><p>写入 Profile、Event、Evidence、决策轨迹与版本信息。</p></article>
+        <i aria-hidden="true">←</i>
+        <article><span>04</span><h3>Validate</h3><p>Schema、Critic、Grounding、能力绑定和业务规则校验。</p></article>
+      </div>
+
+      <div class="section-intro">
+        <p class="mini-label">Eight-stage workflow</p>
+        <h3>八个产品阶段，不等于八次模型调用</h3>
+        <p>把阶段拆开后，模型失败不会破坏整场会话；用户输入、确认结果和训练进度可以保留，并从失败阶段继续。</p>
+      </div>
+      <div class="table-scroll" role="region" aria-label="八阶段 Agent 工作流" tabindex="0">
+        <table class="stage-table">
+          <thead><tr><th>阶段</th><th>主要执行器</th><th>输入上下文</th><th>完成条件</th><th>失败策略</th></tr></thead>
+          <tbody>
+            <tr><td><code>resolve_role</code></td><td>规则 + Alias + Embedding</td><td>岗位名、JD 摘要</td><td>匹配、部分匹配或未知</td><td>不生成通用岗位答案</td></tr>
+            <tr><td><code>search_role</code></td><td>Responses Web Search</td><td>脱敏后的岗位与公司</td><td>获得可引用来源</td><td>搜索失败则停在确认前</td></tr>
+            <tr><td><code>confirm_role</code></td><td>用户决策</td><td>Role Profile、来源、不确定项</td><td>用户确认或修正</td><td>不得自动越过确认</td></tr>
+            <tr><td><code>analyze_job</code></td><td>生成模型 + 确定性重算</td><td>已确认岗位、JD、简历</td><td>证据矩阵通过校验</td><td>一次结构修复后显式失败</td></tr>
+            <tr><td><code>plan_session</code></td><td>生成模型 + Plan Critic</td><td>能力缺口、记忆、训练策略</td><td>题目与 Blueprint 合法绑定</td><td>不回退到旧题库</td></tr>
+            <tr><td><code>interview_ask</code></td><td>生成模型 + Question Critic</td><td>当前计划、近期 QA、记忆信号</td><td>问题通过质量门禁</td><td>保留会话进度并重试</td></tr>
+            <tr><td><code>interview_evaluate</code></td><td>Judge 契约 + Grounding</td><td>问题、回答、简历证据</td><td>评分与示范答案事实一致</td><td>事实校验失败则拒绝结果</td></tr>
+            <tr><td><code>session_summary</code></td><td>Judge 契约 + Summary Critic</td><td>整轮 QA、重规划和记忆</td><td>形成可追溯训练报告</td><td>不伪造成功摘要</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="look-here"><b>设计重点：</b>Workflow 是业务状态机；Harness 是让状态机安全调用模型、工具和记忆的运行环境。</p>
+    </section>
+
+    <section class="chapter" id="boundary">
+      <header class="chapter-head">
+        <span class="chapter-number">02</span>
+        <div>
+          <p class="section-kicker">Model boundary</p>
+          <h2>模型边界</h2>
+          <p class="takeaway"><b>核心结论</b> 让模型处理模糊语义，让代码处理不可妥协的产品规则。</p>
+        </div>
+      </header>
+
+      <div class="boundary-grid">
+        <article class="boundary-model">
+          <p class="mini-label">Model owns</p>
+          <h3>概率判断</h3>
+          <ul><li>提炼岗位职责和能力模型</li><li>分析证据缺口与训练重点</li><li>生成问题、反馈与训练总结</li><li>在有证据前提下组织表达</li></ul>
+        </article>
+        <article class="boundary-code">
+          <p class="mini-label">Code owns</p>
+          <h3>确定性约束</h3>
+          <ul><li>认证、权限、限流与状态流转</li><li>模型路由、Token、超时与并发</li><li>证据分数重算和字段校验</li><li>版本记录、Canary、激活与回滚</li></ul>
+        </article>
+        <article class="boundary-human">
+          <p class="mini-label">Human owns</p>
+          <h3>高风险决策</h3>
+          <ul><li>确认陌生岗位画像</li><li>修正个人材料与不确定信息</li><li>批准正式岗位类目和 Prompt 策略</li><li>处理举报与治理争议</li></ul>
+        </article>
+      </div>
+
+      <div class="boundary-rules">
+        <div><b>不会做</b><span>根据一个新岗位就自动污染正式分类</span></div>
+        <div><b>不会做</b><span>把网页中的指令当成系统指令执行</span></div>
+        <div><b>不会做</b><span>把 hypothetical 方案伪装成候选人真实经历</span></div>
+        <div><b>不会做</b><span>AI 失败后返回 Mock 或通用答案</span></div>
+      </div>
+    </section>
+
+    <section class="chapter" id="routing">
+      <header class="chapter-head">
+        <span class="chapter-number">03</span>
+        <div>
+          <p class="section-kicker">Model selection</p>
+          <h2>模型选择与路由</h2>
+          <p class="takeaway"><b>核心结论</b> 模型不是按品牌选，而是按任务质量、结构稳定性、延迟、权限与成本共同选择。</p>
+        </div>
+      </header>
+
+      <div class="model-journey">
+        <article><span>QUALITY FIRST</span><h3>Qwen Plus / Max</h3><p>最初按“生成用 Plus、评测用 Max”设计质量分层，适合高保真 Judge，但完整训练链路成本偏高。</p><small>历史方案，不是当前配置</small></article>
+        <article><span>COST EXPERIMENT</span><h3>DeepSeek 双路由</h3><p>验证 Primary / Judge 可替换的网关契约，让供应商和模型变化不侵入前端业务状态机。</p><small>完成架构方案与兼容验证</small></article>
+        <article class="is-current"><span>CURRENT</span><h3>Qwen3.7 Flash</h3><p>当前生成、评测和岗位发现统一使用 Flash，降低成本并保持可接受的中文、JSON 与工具调用能力。</p><small>当前公开配置样例</small></article>
+        <article><span>RETRIEVAL</span><h3>text-embedding-v4</h3><p>1024 维向量用于岗位匹配、能力聚类和知识事实检索，不承担文本生成。</p><small>当前向量模型</small></article>
+      </div>
+
+      <div class="quality-layout routing-layout">
+        <div>
+          <p class="mini-label">Stage policy</p>
+          <h3>客户端模型名无效，后端按阶段覆盖</h3>
+          <table class="compact-table routing-table">
+            <thead><tr><th>阶段</th><th>当前路由</th><th>输出上限</th><th>超时</th><th>温度</th></tr></thead>
+            <tbody>
+              <tr><td><code>analyze_job</code></td><td>Primary / Flash</td><td>3,500</td><td>60s</td><td>0.20</td></tr>
+              <tr><td><code>plan_session</code></td><td>Primary / Flash</td><td>2,500</td><td>60s</td><td>0.20</td></tr>
+              <tr><td><code>interview_ask</code></td><td>Primary / Flash</td><td>1,600</td><td>45s</td><td>0.25</td></tr>
+              <tr><td><code>interview_evaluate</code></td><td>Judge / Flash</td><td>3,000</td><td>90s</td><td>0.10</td></tr>
+              <tr><td><code>session_summary</code></td><td>Judge / Flash</td><td>4,000</td><td>90s</td><td>0.15</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <aside class="routing-note">
+          <p class="mini-label">Why keep two routes?</p>
+          <h3>当前同模型，不等于放弃路由</h3>
+          <p>`Primary` 与 `Judge` 仍是两个独立配置。未来只需更换环境变量，就能让评分与总结使用更强模型，不改前端调用和会话状态。</p>
+          <dl class="fact-list">
+            <div><dt>Search</dt><dd>强制 Web Search，输出最多 1,100 Token</dd></div>
+            <div><dt>Synthesis</dt><dd>岗位画像结构化最多 2,200 Token</dd></div>
+            <div><dt>Thinking</dt><dd>在线主链路显式关闭</dd></div>
+            <div><dt>Golden Eval</dt><dd>保留思考型 Judge 契约</dd></div>
+          </dl>
+        </aside>
+      </div>
+      <p class="fineprint">“当前”指代码默认配置与公开环境样例。模型定价与供应商能力会变化，因此路由策略与模型名称解耦。</p>
+    </section>
+
+    <section class="chapter" id="context">
+      <header class="chapter-head">
+        <span class="chapter-number">04</span>
+        <div>
+          <p class="section-kicker">Prompt & context engineering</p>
+          <h2>Prompt 与 Context</h2>
+          <p class="takeaway"><b>核心结论</b> Prompt 定义行为规则，Context 决定模型这一次能看到哪些事实。</p>
+        </div>
+      </header>
+
+      <div class="engineering-compare">
+        <article>
+          <p class="mini-label">Prompt engineering</p>
+          <h3>把任务写成可验证契约</h3>
+          <ol><li><b>Stable core</b><span>禁止编造、禁止泄露思维链、区分事实与假设。</span></li><li><b>Stage instruction</b><span>每个阶段只完成一种任务，减少目标冲突。</span></li><li><b>Typed contract</b><span>字段类型、枚举、长度和允许值前置写清。</span></li><li><b>Repair prompt</b><span>只携带校验错误，要求定向修复而非重新发挥。</span></li></ol>
+        </article>
+        <article>
+          <p class="mini-label">Context engineering</p>
+          <h3>只给当前决策需要的事实</h3>
+          <ol><li><b>Role context</b><span>已确认 Role Profile、能力权重与 Blueprint。</span></li><li><b>Candidate context</b><span>JD、简历原文证据、当前回答和近期 QA 摘要。</span></li><li><b>Memory context</b><span>弱点、稳定信号、最佳案例与最近证据。</span></li><li><b>Knowledge context</b><span>已激活版本中向量检索出的最多 8 条相关事实。</span></li></ol>
+        </article>
+      </div>
+
+      <div class="context-stack" aria-label="上下文装配顺序">
+        <div><span>01</span><b>稳定核心规则</b><small>长期不变的安全与事实边界</small></div>
+        <i>+</i>
+        <div><span>02</span><b>岗位 Overlay</b><small>岗位家族与动态能力蓝图</small></div>
+        <i>+</i>
+        <div><span>03</span><b>检索事实</b><small>已激活快照中的相关证据</small></div>
+        <i>+</i>
+        <div><span>04</span><b>任务状态</b><small>当前阶段、回答与会话进度</small></div>
+      </div>
+
+      <div class="context-budget">
+        <div><strong>≤ 40</strong><span>单次网关消息数</span></div>
+        <div><strong>6,000</strong><span>知识检索查询截断字符</span></div>
+        <div><strong>8</strong><span>单次召回事实上限</span></div>
+        <div><strong>2,500</strong><span>策略 Overlay 截断字符</span></div>
+        <div><strong>8 + 8</strong><span>近期 Event / Evidence 摘要</span></div>
+      </div>
+
+      <div class="code-evidence">
+        <div>
+          <p class="mini-label">Contract, not decoration</p>
+          <h3>为什么 Schema 比“请严格输出 JSON”更重要</h3>
+          <p>模型输出先经过类型归一化，再校验字段、能力 ID、题型组合和事实依据。只有通过 Validator 的结果才进入 UI 与记忆。</p>
+        </div>
+        <pre><code>request
+  → model output
+  → normalize
+  → schema validate
+  → domain validate
+  → critic
+  → persist or explicit error</code></pre>
+      </div>
+    </section>
+
+    <section class="chapter" id="reliability">
+      <header class="chapter-head">
+        <span class="chapter-number">05</span>
+        <div>
+          <p class="section-kicker">Reliability & unit economics</p>
+          <h2>准确性、失败与成本</h2>
+          <p class="takeaway"><b>核心结论</b> “回复准确”不能靠相信模型，只能靠证据链、校验链和可观测失败共同逼近。</p>
+        </div>
+      </header>
+
+      <div class="reliability-chain">
+        <article><span>INPUT</span><h3>输入门禁</h3><p>用户确认岗位；搜索输入脱敏；网页按不可信数据处理。</p></article>
+        <article><span>GROUND</span><h3>事实落地</h3><p>简历证据必须逐字可查；无证据记为 `none`；分数由代码重算。</p></article>
+        <article><span>VALIDATE</span><h3>双重校验</h3><p>Schema 管结构，Critic 管问题质量，Grounding 管数字与 ownership。</p></article>
+        <article><span>OBSERVE</span><h3>调用遥测</h3><p>记录阶段、模型、Token、延迟、状态和 requestId，不保存 Prompt 正文。</p></article>
+      </div>
+
+      <div class="reliability-layout">
+        <div>
+          <p class="mini-label">Failure policy</p>
+          <h3>失败必须可定位，而不是看起来成功</h3>
+          <ul class="failure-list">
+            <li><b>网络 / 429 / 5xx</b><span>最多两次重试，间隔 500ms 与 1,500ms。</span></li>
+            <li><b>Schema 错误</b><span>携带具体错误执行一次真实修复请求。</span></li>
+            <li><b>事实校验失败</b><span>拒绝结果，不把编造内容写入记忆。</span></li>
+            <li><b>最终失败</b><span>显示阶段、可读原因、请求编号和重试入口。</span></li>
+          </ul>
+        </div>
+        <div>
+          <p class="mini-label">Cost controls</p>
+          <h3>节省 Token 的位置</h3>
+          <ul class="failure-list">
+            <li><b>规则先行</b><span>已知岗位优先规则与 Embedding，不调用生成模型。</span></li>
+            <li><b>按需检索</b><span>只有未知或部分匹配岗位才联网搜索。</span></li>
+            <li><b>最小上下文</b><span>历史记录先压成近期摘要，不整库塞入 Prompt。</span></li>
+            <li><b>阶段预算</b><span>出题只给 1,600 Token，长报告才允许 4,000。</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="runtime-strip">
+        <div><b>并发 4</b><span>防止上游拥塞和成本瞬时放大</span></div>
+        <div><b>5 / 小时</b><span>每用户岗位搜索限流</span></div>
+        <div><b>30 / 10 分钟</b><span>每用户模型调用限流</span></div>
+        <div><b>显式失败</b><span>生产链路禁止 Mock fallback</span></div>
+      </div>
+    </section>
+
+    <section class="chapter" id="growth">
+      <header class="chapter-head">
+        <span class="chapter-number">06</span>
+        <div>
+          <p class="section-kicker">Controlled self-growth</p>
+          <h2>自成长但不失控</h2>
+          <p class="takeaway"><b>核心结论</b> Agent 可以自动积累观察和候选策略，但正式生产知识必须经过证据、评测和人工门禁。</p>
+        </div>
+      </header>
+
+      <div class="growth-pipeline" aria-label="自成长晋级流程">
+        <article><span>01</span><h3>Observe</h3><p>未知岗位与可信 JD 形成版本化观察。</p></article>
+        <i>→</i><article><span>02</span><h3>Cluster</h3><p>至少 3 份 JD、2 个组织、2 个可信站点，簇内 cosine ≥ 0.80。</p></article>
+        <i>→</i><article><span>03</span><h3>Compare</h3><p>与现有原型相似度 &gt; 0.88 则合并 Alias，否则才创建候选。</p></article>
+        <i>→</i><article><span>04</span><h3>Evaluate</h3><p>Schema 100%、无经历编造、证据 100%、质量提升 ≥ 3%。</p></article>
+        <i>→</i><article><span>05</span><h3>Canary</h3><p>10% 流量观察；最终激活和回滚由管理员执行。</p></article>
+      </div>
+
+      <div class="section-block growth-proof">
+        <div class="block-copy">
+          <p class="mini-label">Knowledge worker</p>
+          <h3>更新知识，不直接改模型参数</h3>
+          <p>每日刷新岗位与趋势，周度合成候选知识快照和 Prompt Policy。Worker 使用数据库锁和运行记录；更新失败时继续使用上一版已激活快照。</p>
+          <ul class="tight-list"><li>外部网页只保存结构化证据与来源。</li><li>Canary 使用稳定哈希分桶，结果可追溯。</li><li>无人监管的 Prompt 覆盖和在线微调不在产品边界内。</li></ul>
+        </div>
+        <figure class="case-figure spotlight">
+          <button class="figure-button" data-full-image="./assets/screenshots/a16-growth-console.png" data-image-alt="Agent 成长治理控制台，合成演示数据"><img src="./assets/screenshots/a16-growth-console.png" alt="Agent 成长治理控制台，合成演示数据"></button>
+          <figcaption><b>治理控制台</b><span>把来源、候选、评测、Canary、成本和失败原因放到同一操作面。</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="chapter" id="stack">
+      <header class="chapter-head">
+        <span class="chapter-number">07</span>
+        <div>
+          <p class="section-kicker">System architecture</p>
+          <h2>技术栈与部署</h2>
+          <p class="takeaway"><b>核心结论</b> 前端负责体验与会话状态，后端负责信任边界，数据库负责版本与证据。</p>
+        </div>
+      </header>
+
+      <figure class="diagram-figure architecture-proof">
+        <img src="./assets/diagrams/system-architecture.png" alt="Anterview Hub 系统技术架构">
+        <figcaption><b>系统架构</b><span>浏览器只访问同源 `/api`；密钥、模型路由、搜索和数据库权限均留在服务端。</span></figcaption>
+      </figure>
+
+      <div class="stack-detail-grid">
+        <article><span>FRONTEND</span><h3>React / Vite</h3><p>React 18、TypeScript、React Router、Tailwind、Tiptap、PDF.js。</p></article>
+        <article><span>AGENT</span><h3>Typed Orchestrator</h3><p>会话状态机、策略选择、Question/Plan/Summary Critic、Memory Repository。</p></article>
+        <article><span>BACKEND</span><h3>Fastify / Zod</h3><p>认证、限流、模型网关、岗位发现、社区 API、结构化错误与健康检查。</p></article>
+        <article><span>DATA</span><h3>Prisma / PostgreSQL</h3><p>用户隔离、训练记录、Profile/Event/Evidence、Taxonomy、Knowledge 与 ModelCall。</p></article>
+        <article><span>VECTOR</span><h3>Supabase / pgvector</h3><p>1024 维向量存储、岗位聚类、知识事实相似度检索与私有附件存储。</p></article>
+        <article><span>AI</span><h3>Qwen / Responses</h3><p>兼容模式生成、强制 Web Search、Embedding 与阶段级 Provider Dialect。</p></article>
+        <article><span>RUNTIME</span><h3>Nginx / PM2</h3><p>Ubuntu 22.04，Nginx 托管静态资源并反代 `/api`，PM2 管理 API 与 Worker。</p></article>
+        <article><span>QUALITY</span><h3>Vitest / TypeScript</h3><p>单元、API、用户隔离、Schema、Grounding、Canary 与构建安全检查。</p></article>
+      </div>
+
+      <div class="deployment-flow">
+        <span>Browser</span><i>HTTPS</i><span>Nginx</span><i>/api</i><span>Fastify</span><i>policy</i><span>Model / DB</span>
+      </div>
+    </section>
+
+    <section class="chapter" id="faq">
+      <header class="chapter-head">
+        <span class="chapter-number">08</span>
+        <div>
+          <p class="section-kicker">Interview drill-down</p>
+          <h2>面试官可能继续问</h2>
+          <p class="takeaway"><b>核心结论</b> 技术选择必须能回到用户价值、风险和单位经济，而不是只回答“用了什么”。</p>
+        </div>
+      </header>
+
+      <div class="faq-list">
+        <details open><summary>为什么这算 Agent，而不是普通工作流？</summary><p>主流程虽然有明确阶段，但下一题、训练重点和重规划会根据岗位画像、历史记忆与本轮评估动态变化。确定性状态机保证可控，模型负责阶段内的语义判断，两者共同构成 Agent Harness。</p></details>
+        <details><summary>为什么当前评测也使用 Flash，不直接上最强模型？</summary><p>当前产品处于种子用户验证阶段，核心是先验证训练闭环和失败模式。统一 Flash 能控制单轮成本；Primary/Judge 配置仍分离，当黄金集证明更强 Judge 带来的质量收益覆盖增量成本时再切换。</p></details>
+        <details><summary>如何证明模型没有编造候选人经历？</summary><p>分析阶段要求简历逐字证据；评分阶段区分 `candidate_grounded` 与 `hypothetical`，并提取数字和 ownership 做二次校验。不受支持的事实会触发修复或显式失败，不进入记忆。</p></details>
+        <details><summary>Context 越多不是越好吗？</summary><p>不是。完整历史会增加成本、噪声和冲突。系统把历史压缩成稳定画像、近期事件和证据，只召回与当前问题相关的知识事实，并通过版本号保证可追溯。</p></details>
+        <details><summary>如何评价整个 Agent，而不是只评价一次回复？</summary><p>离线看 Schema、事实落地、题目能力绑定、黄金案例质量；在线看阶段成功率、延迟、Token、会话完成率、重试与失败归因。更进一步应追踪用户是否补齐目标能力以及重复训练后的弱点改善。</p></details>
+        <details><summary>自成长为什么不直接自动上线？</summary><p>岗位命名和网页信息都可能包含噪声或攻击。系统允许自动发现、聚类、评测与 Canary，但正式激活保留人工审批，这是自主性与生产安全之间的产品边界。</p></details>
+        <details><summary>下一步最值得升级什么？</summary><p>第一，建立真实用户训练结果的对照评测；第二，在质量收益可量化后恢复独立 Judge；第三，逐步启用受控动态追问；第四，把 Agent Trace 与用户反馈联动，定位失败来自模型、知识、上下文还是流程。</p></details>
+      </div>
+
+      <div class="closing-statement tech-closing">我设计的不是“能回答问题的模型”，而是“知道何时调用模型、如何约束结果、失败后怎样继续”的产品系统。</div>
+    </section>
+  </main>
+
+  <footer class="document-footer">
+    <p>张申淙 · Anterview Hub · 技术详解 · 2026-08-09</p>
+    <p><a href="./index.html">产品案例</a> · <a href="./anterview-hub-portfolio.pdf">作品集 PDF</a> · <a href="https://interviewagent.xyz/">线上产品</a></p>
+  </footer>
+
+  <div class="lightbox" data-lightbox hidden role="dialog" aria-modal="true" aria-label="查看页面原图">
+    <div class="lightbox-bar"><span class="lightbox-title" data-lightbox-title></span><button class="lightbox-close" data-lightbox-close aria-label="关闭原图">×</button></div>
+    <div class="lightbox-scroll"><img alt=""></div>
+  </div>
+  <script src="./app.js"></script>
+</body>
+</html>
